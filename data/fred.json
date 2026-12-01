@@ -1,39 +1,39 @@
 {
-  "generated": "2026-11-24",
+  "generated": "2026-12-01",
   "series": {
     "NEWORDER": {
       "freq": "M",
-      "latest": 88185.0,
-      "latest_date": "2026-09-01",
-      "prior": 77591.0,
-      "prior_date": "2025-09-01"
+      "latest": 89383.0,
+      "latest_date": "2026-10-01",
+      "prior": 77948.0,
+      "prior_date": "2025-10-01"
     },
     "ANXAUO": {
       "freq": "M",
-      "latest": 318828.0,
-      "latest_date": "2026-09-01",
-      "prior": 301157.0,
-      "prior_date": "2025-09-01"
+      "latest": 321652.0,
+      "latest_date": "2026-10-01",
+      "prior": 301288.0,
+      "prior_date": "2025-10-01"
     },
     "UDEFNO": {
       "freq": "M",
-      "latest": 26336.0,
-      "latest_date": "2026-09-01",
-      "prior": 25125.0,
-      "prior_date": "2025-09-01"
+      "latest": 19097.0,
+      "latest_date": "2026-10-01",
+      "prior": 17649.0,
+      "prior_date": "2025-10-01"
     },
     "PNFI": {
       "freq": "Q",
-      "latest": 4946.552,
+      "latest": 4962.798,
       "latest_date": "2026-07-01",
       "prior": 4412.236,
       "prior_date": "2025-07-01"
     },
     "MCUMFN": {
       "freq": "M",
-      "latest": 76.077,
+      "latest": 77.111,
       "latest_date": "2026-10-01",
-      "prior": 74.966,
+      "prior": 76.452,
       "prior_date": "2025-10-01"
     },
     "SEAT653MFGN": {
@@ -75,7 +75,7 @@
     },
     {
       "period": "2026-Q3",
-      "yoy": 12.1
+      "yoy": 12.5
     }
   ],
   "leadlag": {
