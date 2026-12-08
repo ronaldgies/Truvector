@@ -1,16 +1,16 @@
 {
-  "generated": "2026-12-01",
+  "generated": "2026-12-08",
   "series": {
     "NEWORDER": {
       "freq": "M",
-      "latest": 89383.0,
+      "latest": 89477.0,
       "latest_date": "2026-10-01",
       "prior": 77948.0,
       "prior_date": "2025-10-01"
     },
     "ANXAUO": {
       "freq": "M",
-      "latest": 321652.0,
+      "latest": 321719.0,
       "latest_date": "2026-10-01",
       "prior": 301288.0,
       "prior_date": "2025-10-01"
