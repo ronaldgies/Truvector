@@ -49,7 +49,16 @@ jobs:
             stored in data/manual.json. The owner reviews and approves every change,
             so being right matters more than being complete.
 
-            Check whether figures newer than those in data/manual.json have been published:
+            Check whether figures newer than those in data/manual.json have been published.
+            Start at each publisher's own list of releases, because news searches can lag
+            by a week or more:
+            - ISM: https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/
+            - AMT USMTO: https://amtonline.org/topic/intelligence/usmto-press-releases
+              (the newest release is at the top; AMT publishes about six weeks after
+              month end, usually on the second Monday)
+            - Beige Book: https://www.federalreserve.gov/monetarypolicy/beige-book-default.htm
+            If a publisher's page doesn't load, use reputable news that quotes it.
+
 
             1. ISM Manufacturing PMI, headline index. Source: ISM's Manufacturing
                Report On Business (ismworld.org) or reputable news quoting it.

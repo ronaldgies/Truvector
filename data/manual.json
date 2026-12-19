@@ -2,7 +2,7 @@
   "approved": "2026-12-19",
   "indicators": {
     "ISM_PMI": {"latest": 55.4, "latest_period": "Nov 2026", "prior": 48.2, "prior_period": "Nov 2025", "source": "ismworld.org"},
-    "USMTO":   {"latest": 1007.3, "latest_period": "Sep 2026", "prior": 493.1, "prior_period": "Sep 2025", "source": "AMT USMTO report"}
+    "USMTO":   {"latest": 855.1, "latest_period": "Oct 2026", "prior": 555.3, "prior_period": "Oct 2025", "source": "AMT USMTO report, Dec 14, 2026"}
   },
   "beige": [
     {"date": "Jul 2025", "iso": "2025-07", "text": "Uncertainty was causing businesses to defer capital spending and put projects on hold."},

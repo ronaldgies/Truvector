@@ -233,6 +233,21 @@ def build():
     stale_html = (f"<p class='notice' role='note'><strong>Review due.</strong> The release figures were last approved {age} days ago. A new update may be waiting for approval.</p>"
                   if stale else "")
 
+    sched_path = ROOT / "data" / "schedule.json"
+    sched = json.loads(sched_path.read_text()) if sched_path.exists() else None
+    sched_html = ""
+    if sched:
+        srows = "".join(
+            f"<tr><th scope='row'><span class='nm'>{esc(r['series'])}</span><span class='meta'>{esc(r['source'])}</span></th>"
+            f"<td>{esc(r['cadence'])}<span class='meta'>{esc(r['usual'])}</span></td>"
+            f"<td>{esc(r['covered'])}</td><td>{esc(r['next'])}</td></tr>" for r in sched["rows"])
+        sched_html = (f"<section aria-labelledby='sched-h'><h2 id='sched-h' class='section-title'>Release schedule</h2>"
+                      f"<p class='section-note'>When each source publishes, and what this page should show. Checked {pretty_date(sched['checked'])}. {esc(sched['note'])}</p>"
+                      f"<div class='tscroll' role='region' aria-labelledby='sched-h' tabindex='0'><table class='scorecard'>"
+                      f"<caption class='vh'>Data sources, how often they publish, latest period on this page, and next release</caption>"
+                      f"<thead><tr><th scope='col'>Indicator and source</th><th scope='col'>How often</th><th scope='col'>Latest on this page</th><th scope='col'>Next release</th></tr></thead>"
+                      f"<tbody>{srows}</tbody></table></div></section>")
+
     beige = "".join(
         f"<li><time datetime='{esc(b['iso'])}'>{esc(b['date'])}</time><p>{esc(b['text'])}</p></li>" for b in manual["beige"])
 
@@ -334,6 +349,8 @@ def build():
         <ol class="beige panel">{beige}</ol>
       </section>
     </div>
+
+    {sched_html}
 
     <section class="notes" aria-labelledby="notes-h">
       <h2 id="notes-h" class="section-title">Sources &amp; limits</h2>
