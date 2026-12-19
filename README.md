@@ -11,9 +11,10 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 | `public/capex-dashboard.html` | CapEx dashboard. **Generated. Do not edit by hand.** |
 | `data/fred.json` | Numbers pulled from FRED. Written by the weekly job. |
 | `data/manual.json` | Hand-entered figures (ISM PMI, machine tool orders, Beige Book). Changes only by approved edit. |
-| `scripts/` | `update_data.py` (FRED pull) and `build_dashboard.py` (page builder). |
+| `scripts/` | `update_data.py` (FRED pull), `build_dashboard.py` (page builder), `check_manual.py` (sanity check for hand-entered figures), `notify.py` (failure emails). |
 | `templates/` | Shared styling for the dashboard. |
 | `.github/workflows/update-data.yml` | Runs every Monday, on demand, and whenever `data/manual.json` changes. |
+| `.github/workflows/propose-manual-update.yml` | Runs every Tuesday and on demand. Claude looks for newer hand-entered figures and opens a pull request for approval. |
 
 ## Cloudflare Pages settings
 
@@ -23,12 +24,26 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 
 ## Approving a hand-entered update
 
-1. Review the proposed values and their sources.
-2. On GitHub, open `data/manual.json`, click the pencil icon, paste the new contents, and commit to `main`.
-3. The workflow rebuilds the page and Cloudflare publishes it in about a minute.
+Every Tuesday the **Propose hand-entered CapEx update** job asks Claude to look for newer
+ISM PMI, machine tool order (USMTO) and Beige Book figures. If any are out, it edits
+`data/manual.json`, checks the numbers are plausible, and opens a pull request titled
+"Approve new hand-entered CapEx figures". GitHub emails you when it opens. The pull
+request shows each old and new figure with the page it came from.
 
-That commit is the approval. Nothing hand-entered goes live without it. The page shows a
-"Review due" notice if the hand-entered figures are more than 45 days old.
+- **Approve:** open the pull request (the GitHub phone app works) and tap **Merge**.
+  The dashboard rebuilds and Cloudflare publishes it in about a minute.
+- **Reject:** tap **Close**. Nothing changes.
+
+Nothing hand-entered goes live without that merge. If nothing new was published, no pull
+request is opened. The page shows a "Review due" notice if the hand-entered figures are more
+than 45 days old. You can also start the job by hand from the Actions tab (Run workflow).
+
+### One-time setup
+
+1. A repository secret named exactly `ANTHROPIC_API_KEY` holding an Anthropic API key
+   (Settings, Secrets and variables, Actions). Each weekly run is billed to that key.
+2. Settings, Actions, General, Workflow permissions: tick **Allow GitHub Actions to create
+   and approve pull requests**, then Save. Without this the job cannot open the pull request.
 
 ## If the weekly job fails
 
@@ -43,4 +58,13 @@ Open the **Actions** tab to read the error. The most common cause is a missing o
 
 ## Email notifications
 
-`scripts/notify.py` emails status messages: a Cloudflare publish result (`notify-deploy.yml`) and weekly-job failures (`update-data.yml`). The recipient is the repository **variable** `NOTIFY_EMAIL`. To change the address, edit that variable in GitHub (Settings, Secrets and variables, Actions, Variables). Sending needs four **secrets**: `SMTP_SERVER`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`. Until they are set, the step skips quietly.
+`scripts/notify.py` emails a message when a weekly job fails (`update-data.yml` and
+`propose-manual-update.yml`). The recipient is the repository **variable** `NOTIFY_EMAIL`.
+To change the address, edit that variable in GitHub (Settings, Secrets and variables,
+Actions, Variables). Sending needs four **secrets**: `SMTP_SERVER`, `SMTP_PORT`,
+`SMTP_USERNAME`, `SMTP_PASSWORD`. Until they are set, the step skips quietly. GitHub also
+emails the repository owner when a scheduled job fails.
+
+Publish notices come from Cloudflare, not GitHub: in the Cloudflare dashboard, open
+Notifications, add one for Pages project deployments, and pick the `website` project.
+(An earlier GitHub job waited for publish reports that Cloudflare never sends, so it was removed.)
