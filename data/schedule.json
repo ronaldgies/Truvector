@@ -1,0 +1,62 @@
+{
+  "checked": "2026-12-19",
+  "note": "Next dates come from each publisher's own calendar, except where marked as a usual pattern.",
+  "rows": [
+    {
+      "source": "Census Bureau (M3 survey), via FRED",
+      "series": "Core capital-goods orders, unfilled orders, defense orders",
+      "cadence": "Monthly",
+      "usual": "Advance report about 4 weeks after month end; full report about a week later",
+      "covered": "Oct 2026",
+      "next": "Nov 2026 data on Dec 23, 2026 (advance) and Jan 7, 2027 (full)"
+    },
+    {
+      "source": "Bureau of Economic Analysis (GDP), via FRED",
+      "series": "Private nonresidential fixed investment",
+      "cadence": "Quarterly, 3 estimates",
+      "usual": "End of each month, rotating advance, second and third estimates",
+      "covered": "Q3 2026",
+      "next": "Q3 third estimate on Dec 23, 2026; Q4 advance on Jan 28, 2027"
+    },
+    {
+      "source": "Federal Reserve (G.17), via FRED",
+      "series": "Manufacturing capacity utilization",
+      "cadence": "Monthly",
+      "usual": "Mid-month, for the prior month",
+      "covered": "Nov 2026",
+      "next": "Dec 2026 data on Jan 15, 2027"
+    },
+    {
+      "source": "Bureau of Labor Statistics (state and metro jobs), via FRED",
+      "series": "Manufacturing employment, Seattle metro",
+      "cadence": "Monthly",
+      "usual": "About 3 weeks after month end",
+      "covered": "Nov 2026",
+      "next": "Dec 2026 data on Jan 26, 2027"
+    },
+    {
+      "source": "Institute for Supply Management",
+      "series": "ISM Manufacturing PMI",
+      "cadence": "Monthly",
+      "usual": "First business day of the month",
+      "covered": "Nov 2026",
+      "next": "Dec 2026 data on Jan 5, 2027"
+    },
+    {
+      "source": "AMT (USMTO report)",
+      "series": "Machine tool orders",
+      "cadence": "Monthly",
+      "usual": "About 6 weeks after month end, usually the second Monday",
+      "covered": "Oct 2026",
+      "next": "Nov 2026 data around Jan 11, 2027 (usual pattern, no published calendar)"
+    },
+    {
+      "source": "Federal Reserve (Beige Book)",
+      "series": "SF Fed Twelfth District commentary",
+      "cadence": "8 times a year",
+      "usual": "Wednesday, about 2 weeks before each Fed meeting",
+      "covered": "Nov 25, 2026 report",
+      "next": "Around Jan 13, 2027 (2 weeks before the Jan 26-27 Fed meeting)"
+    }
+  ]
+}
