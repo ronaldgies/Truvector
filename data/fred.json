@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08",
+  "generated": "2026-12-19",
   "series": {
     "NEWORDER": {
       "freq": "M",
@@ -31,17 +31,17 @@
     },
     "MCUMFN": {
       "freq": "M",
-      "latest": 77.111,
-      "latest_date": "2026-10-01",
-      "prior": 76.452,
-      "prior_date": "2025-10-01"
+      "latest": 77.169,
+      "latest_date": "2026-11-01",
+      "prior": 76.254,
+      "prior_date": "2025-11-01"
     },
     "SEAT653MFGN": {
       "freq": "M",
-      "latest": 168.0,
-      "latest_date": "2026-10-01",
-      "prior": 162.7,
-      "prior_date": "2025-10-01"
+      "latest": 166.8,
+      "latest_date": "2026-11-01",
+      "prior": 163.0,
+      "prior_date": "2025-11-01"
     }
   },
   "pnfi_yoy": [
