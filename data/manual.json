@@ -1,7 +1,7 @@
 {
-  "approved": "2026-11-11",
+  "approved": "2026-12-19",
   "indicators": {
-    "ISM_PMI": {"latest": 55.5, "latest_period": "Oct 2026", "prior": 48.7, "prior_period": "Oct 2025", "source": "ismworld.org"},
+    "ISM_PMI": {"latest": 55.4, "latest_period": "Nov 2026", "prior": 48.2, "prior_period": "Nov 2025", "source": "ismworld.org"},
     "USMTO":   {"latest": 1007.3, "latest_period": "Sep 2026", "prior": 493.1, "prior_period": "Sep 2025", "source": "AMT USMTO report"}
   },
   "beige": [
@@ -10,6 +10,7 @@
     {"date": "Feb 2026", "iso": "2026-02", "text": "Capital-equipment order pipelines improved; renewed interest in robotics/automation; businesses still dealing with considerable uncertainty."},
     {"date": "May 2026", "iso": "2026-05", "text": "Demand for capital equipment stable or increasing; customers making cost-saving investments and executing previously delayed purchases."},
     {"date": "Jul 2026", "iso": "2026-07", "text": "Manufacturing activity rising modestly; continued investment in productivity-enhancing AI technologies."},
-    {"date": "Oct 2026", "iso": "2026-10", "text": "Manufacturing activity mixed; demand for capital equipment and industrial automation machinery rose."}
+    {"date": "Oct 2026", "iso": "2026-10", "text": "Manufacturing activity mixed; demand for capital equipment and industrial automation machinery rose."},
+    {"date": "Nov 2026", "iso": "2026-11", "text": "Manufacturing conditions stayed mixed; some customers deferred capital spending to contain costs, while packaging machinery demand remained strong on retailers' automation efforts."}
   ]
 }
