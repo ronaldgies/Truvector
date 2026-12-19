@@ -10,11 +10,11 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 | `public/index.html` | Home page (edited by hand). |
 | `public/capex-dashboard.html` | CapEx dashboard. **Generated. Do not edit by hand.** |
 | `data/fred.json` | Numbers pulled from FRED. Written by the weekly job. |
-| `data/manual.json` | Hand-entered figures (ISM PMI, machine tool orders, Beige Book). Changes only by approved edit. |
-| `scripts/` | `update_data.py` (FRED pull), `build_dashboard.py` (page builder), `check_manual.py` (sanity check for hand-entered figures), `notify.py` (failure emails). |
+| `data/manual.json` | Release figures (ISM PMI, machine tool orders, Beige Book), proposed by the twice-monthly job. Changes only by approved edit. |
+| `scripts/` | `update_data.py` (FRED pull), `build_dashboard.py` (page builder), `check_manual.py` (sanity check for release figures), `notify.py` (failure emails). |
 | `templates/` | Shared styling for the dashboard. |
 | `.github/workflows/update-data.yml` | Runs every Monday, on demand, and whenever `data/manual.json` changes. |
-| `.github/workflows/propose-manual-update.yml` | Runs on the 4th and 15th of each month and on demand. Claude looks for newer hand-entered figures and opens a pull request for approval. |
+| `.github/workflows/propose-manual-update.yml` | Runs on the 4th and 15th of each month and on demand. Claude looks for newer release figures and opens a pull request for approval. |
 
 ## Cloudflare Pages settings
 
@@ -22,21 +22,21 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 - Build command: *(leave empty)*
 - Build output directory: `public`
 
-## Approving a hand-entered update
+## Approving a release figures update
 
-On the 4th and 15th of each month, just after the sources publish, the **Propose hand-entered
-CapEx update** job asks Claude to look for newer
+On the 4th and 15th of each month, just after the sources publish, the **Propose CapEx
+release figures update** job asks Claude to look for newer
 ISM PMI, machine tool order (USMTO) and Beige Book figures. If any are out, it edits
 `data/manual.json`, checks the numbers are plausible, and opens a pull request titled
-"Approve new hand-entered CapEx figures". GitHub emails you when it opens. The pull
+"Approve new CapEx release figures". GitHub emails you when it opens. The pull
 request shows each old and new figure with the page it came from.
 
 - **Approve:** open the pull request (the GitHub phone app works) and tap **Merge**.
   The dashboard rebuilds and Cloudflare publishes it in about a minute.
 - **Reject:** tap **Close**. Nothing changes.
 
-Nothing hand-entered goes live without that merge. If nothing new was published, no pull
-request is opened. The page shows a "Review due" notice if the hand-entered figures are more
+No new release figure goes live without that merge. If nothing new was published, no pull
+request is opened. The page shows a "Review due" notice if the release figures are more
 than 45 days old. You can also start the job by hand from the Actions tab (Run workflow).
 
 ### One-time setup

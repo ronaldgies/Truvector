@@ -179,7 +179,7 @@ def build():
             d = manual["indicators"][s["key"]]
             latest, prior = d["latest"], d["prior"]
             lp, pp = d.get("latest_period", ""), d.get("prior_period", "")
-            flag = "<span class='flag'>hand-entered</span>"
+            flag = "<span class='flag'>approved</span>"
         else:
             d = fred["series"][s["key"]]
             latest, prior = d["latest"], d["prior"]
@@ -230,7 +230,7 @@ def build():
     approved = dt.date.fromisoformat(manual["approved"])
     age = (dt.date.today() - approved).days
     stale = age > MANUAL_STALE_DAYS
-    stale_html = (f"<p class='notice' role='note'><strong>Review due.</strong> The hand-entered figures were last approved {age} days ago.</p>"
+    stale_html = (f"<p class='notice' role='note'><strong>Review due.</strong> The release figures were last approved {age} days ago. A new update may be waiting for approval.</p>"
                   if stale else "")
 
     beige = "".join(
@@ -272,7 +272,7 @@ def build():
         <p class="lede">Reading the national capital-spending cycle as a demand signal for precision manufacturing.</p>
         <dl class="meta-row">
           <div><dt>Data refreshed</dt><dd><time datetime="{esc(fred['generated'])}">{pretty_date(fred['generated'])}</time></dd></div>
-          <div><dt>Hand-entered figures approved</dt><dd><time datetime="{esc(manual['approved'])}">{pretty_date(manual['approved'])}</time></dd></div>
+          <div><dt>Release figures approved</dt><dd><time datetime="{esc(manual['approved'])}">{pretty_date(manual['approved'])}</time></dd></div>
           <div><dt>Sources</dt><dd>FRED, ISM, AMT, SF Fed</dd></div>
         </dl>
       </div>
@@ -303,7 +303,7 @@ def build():
 
     <section aria-labelledby="scorecard-h">
       <h2 id="scorecard-h" class="section-title">Executive scorecard</h2>
-      <p class="section-note">Latest reading against the same period a year earlier. Each arrow is a vector: it points up or down with the direction of change, and grows longer and steeper as the change grows (capped at &plusmn;40%). <span class="flag">hand-entered</span> rows are typed in and approved manually rather than pulled by machine, so treat their trend with more caution.</p>
+      <p class="section-note">Latest reading against the same period a year earlier. Each arrow is a vector: it points up or down with the direction of change, and grows longer and steeper as the change grows (capped at &plusmn;40%). <span class="flag">approved</span> rows come from monthly releases: an automatic job proposes each new figure, and it goes live only after approval. They are single readings rather than a full data series, so treat their trend with more caution.</p>
       <div class="tscroll" role="region" aria-labelledby="scorecard-h" tabindex="0">
         <table class="scorecard">
           <caption class="vh">Indicators: latest reading, year-earlier reading, change, and direction</caption>
@@ -340,8 +340,8 @@ def build():
       <div class="footer-grid">
         <ul>
           <li>NEWORDER, ANXAUO, UDEFNO, PNFI, MCUMFN, SEAT653MFGN: Federal Reserve Economic Data (FRED), full history, refreshed automatically every Monday.</li>
-          <li>ISM Manufacturing PMI (ismworld.org) and machine tool orders (AMT USMTO): single year-over-year comparison, entered by hand and approved before publishing.</li>
-          <li>Beige Book excerpts: SF Fed Twelfth District, entered by hand.</li>
+          <li>ISM Manufacturing PMI (ismworld.org) and machine tool orders (AMT USMTO): single year-over-year comparison, proposed by an automatic job on the 4th and 15th of each month and approved before publishing.</li>
+          <li>Beige Book excerpts: SF Fed Twelfth District, summarized by the same job and approved before publishing.</li>
         </ul>
         <ul>
           <li>Defense orders (not seasonally adjusted) swing 30&ndash;40% month to month on single large program awards. Don't read one month as a trend.</li>
