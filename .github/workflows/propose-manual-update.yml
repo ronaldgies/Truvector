@@ -1,6 +1,6 @@
 name: Propose hand-entered CapEx update
 
-# Once a week Claude looks for newer ISM PMI, machine tool order (USMTO) and
+# Twice a month, just after the sources publish, Claude looks for newer ISM PMI, machine tool order (USMTO) and
 # Beige Book figures, edits data/manual.json, and opens a pull request.
 # Nothing goes live until the owner merges that pull request; merging it starts
 # "Update CapEx dashboard", which rebuilds the page, and Cloudflare publishes it.
@@ -8,7 +8,11 @@ name: Propose hand-entered CapEx update
 
 on:
   schedule:
-    - cron: "23 15 * * 2"        # Tuesdays 15:23 UTC (about 7:23 am Pacific)
+    # 4th and 15th of each month, 15:23 UTC (about 7:23 am Pacific).
+    # ISM comes out on the first business day of the month, AMT's machine tool
+    # orders about the second Monday, and the Beige Book on eight Wednesdays a
+    # year, so these two days pick each one up within a few days of release.
+    - cron: "23 15 4,15 * *"
   workflow_dispatch:              # lets you run it by hand from the Actions tab
 
 permissions:
@@ -71,7 +75,7 @@ jobs:
 
             Finally create proposal-summary.md in the repository root, in plain English
             for a non-technical owner:
-            - First line: "New figures to approve" or "No new figures this week".
+            - First line: "New figures to approve" or "No new figures since the last check".
             - A table with columns: Indicator | Was | Proposed | Period | Source (the page you read).
             - Anything you could not confirm.
             - Last line: "Merging this pull request publishes these figures. Closing it discards them."
@@ -114,4 +118,4 @@ jobs:
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
-          python scripts/notify.py "Hand-entered proposal FAILED" "The weekly job that proposes new hand-entered figures failed. Nothing changed on the site. Details: ${{ github.server_url }}/${{ github.repository }}/actions"
+          python scripts/notify.py "Hand-entered proposal FAILED" "The twice-monthly job that proposes new hand-entered figures failed. Nothing changed on the site. Details: ${{ github.server_url }}/${{ github.repository }}/actions"

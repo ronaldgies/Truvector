@@ -14,7 +14,7 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 | `scripts/` | `update_data.py` (FRED pull), `build_dashboard.py` (page builder), `check_manual.py` (sanity check for hand-entered figures), `notify.py` (failure emails). |
 | `templates/` | Shared styling for the dashboard. |
 | `.github/workflows/update-data.yml` | Runs every Monday, on demand, and whenever `data/manual.json` changes. |
-| `.github/workflows/propose-manual-update.yml` | Runs every Tuesday and on demand. Claude looks for newer hand-entered figures and opens a pull request for approval. |
+| `.github/workflows/propose-manual-update.yml` | Runs on the 4th and 15th of each month and on demand. Claude looks for newer hand-entered figures and opens a pull request for approval. |
 
 ## Cloudflare Pages settings
 
@@ -24,7 +24,8 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 
 ## Approving a hand-entered update
 
-Every Tuesday the **Propose hand-entered CapEx update** job asks Claude to look for newer
+On the 4th and 15th of each month, just after the sources publish, the **Propose hand-entered
+CapEx update** job asks Claude to look for newer
 ISM PMI, machine tool order (USMTO) and Beige Book figures. If any are out, it edits
 `data/manual.json`, checks the numbers are plausible, and opens a pull request titled
 "Approve new hand-entered CapEx figures". GitHub emails you when it opens. The pull
@@ -41,11 +42,11 @@ than 45 days old. You can also start the job by hand from the Actions tab (Run w
 ### One-time setup
 
 1. A repository secret named exactly `ANTHROPIC_API_KEY` holding an Anthropic API key
-   (Settings, Secrets and variables, Actions). Each weekly run is billed to that key.
+   (Settings, Secrets and variables, Actions). Each run (24 a year) is billed to that key.
 2. Settings, Actions, General, Workflow permissions: tick **Allow GitHub Actions to create
    and approve pull requests**, then Save. Without this the job cannot open the pull request.
 
-## If the weekly job fails
+## If a scheduled job fails
 
 GitHub emails the repository owner. The job refuses to publish stale, missing or implausible
 data and leaves the previous page in place, so a failure never puts bad numbers on the site.
@@ -58,7 +59,7 @@ Open the **Actions** tab to read the error. The most common cause is a missing o
 
 ## Email notifications
 
-`scripts/notify.py` emails a message when a weekly job fails (`update-data.yml` and
+`scripts/notify.py` emails a message when a scheduled job fails (`update-data.yml` and
 `propose-manual-update.yml`). The recipient is the repository **variable** `NOTIFY_EMAIL`.
 To change the address, edit that variable in GitHub (Settings, Secrets and variables,
 Actions, Variables). Sending needs four **secrets**: `SMTP_SERVER`, `SMTP_PORT`,
