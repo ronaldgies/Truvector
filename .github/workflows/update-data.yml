@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
     paths:
-      - data/manual.json         # approving a hand-entered update rebuilds the page
+      - data/manual.json         # approving a release figures update rebuilds the page
       - scripts/**
       - templates/**
 

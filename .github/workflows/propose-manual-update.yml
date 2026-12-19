@@ -1,4 +1,4 @@
-name: Propose hand-entered CapEx update
+name: Propose CapEx release figures update
 
 # Twice a month, just after the sources publish, Claude looks for newer ISM PMI, machine tool order (USMTO) and
 # Beige Book figures, edits data/manual.json, and opens a pull request.
@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Look for newer hand-entered figures
+      - name: Look for newer release figures
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -93,7 +93,7 @@ jobs:
           if [ -f proposal-summary.md ]; then
             mv proposal-summary.md "$RUNNER_TEMP/summary.md"
           else
-            echo "Proposed update to the hand-entered CapEx figures. Merging publishes them; closing discards them." > "$RUNNER_TEMP/summary.md"
+            echo "Proposed update to the CapEx release figures. Merging publishes them; closing discards them." > "$RUNNER_TEMP/summary.md"
           fi
 
       - name: Open or update the pull request
@@ -102,10 +102,10 @@ jobs:
           branch: manual-update/auto
           base: main
           add-paths: data/manual.json
-          commit-message: Propose updated hand-entered CapEx figures
+          commit-message: Propose updated CapEx release figures
           committer: truvector-bot <actions@users.noreply.github.com>
           author: truvector-bot <actions@users.noreply.github.com>
-          title: Approve new hand-entered CapEx figures
+          title: Approve new CapEx release figures
           body-path: ${{ runner.temp }}/summary.md
           delete-branch: true
 
@@ -118,4 +118,4 @@ jobs:
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
-          python scripts/notify.py "Hand-entered proposal FAILED" "The twice-monthly job that proposes new hand-entered figures failed. Nothing changed on the site. Details: ${{ github.server_url }}/${{ github.repository }}/actions"
+          python scripts/notify.py "Release figures proposal FAILED" "The twice-monthly job that proposes new release figures failed. Nothing changed on the site. Details: ${{ github.server_url }}/${{ github.repository }}/actions"
