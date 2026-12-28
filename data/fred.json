@@ -1,30 +1,30 @@
 {
-  "generated": "2026-12-19",
+  "generated": "2026-12-28",
   "series": {
     "NEWORDER": {
       "freq": "M",
-      "latest": 89477.0,
-      "latest_date": "2026-10-01",
-      "prior": 77948.0,
-      "prior_date": "2025-10-01"
+      "latest": 88016.0,
+      "latest_date": "2026-11-01",
+      "prior": 78621.0,
+      "prior_date": "2025-11-01"
     },
     "ANXAUO": {
       "freq": "M",
-      "latest": 321719.0,
-      "latest_date": "2026-10-01",
-      "prior": 301288.0,
-      "prior_date": "2025-10-01"
+      "latest": 323080.0,
+      "latest_date": "2026-11-01",
+      "prior": 301894.0,
+      "prior_date": "2025-11-01"
     },
     "UDEFNO": {
       "freq": "M",
-      "latest": 19097.0,
-      "latest_date": "2026-10-01",
-      "prior": 17649.0,
-      "prior_date": "2025-10-01"
+      "latest": 17912.0,
+      "latest_date": "2026-11-01",
+      "prior": 15123.0,
+      "prior_date": "2025-11-01"
     },
     "PNFI": {
       "freq": "Q",
-      "latest": 4962.798,
+      "latest": 4961.357,
       "latest_date": "2026-07-01",
       "prior": 4412.236,
       "prior_date": "2025-07-01"
@@ -75,7 +75,7 @@
     },
     {
       "period": "2026-Q3",
-      "yoy": 12.5
+      "yoy": 12.4
     }
   ],
   "leadlag": {
