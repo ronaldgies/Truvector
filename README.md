@@ -9,12 +9,13 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 | `public/` | The website. Cloudflare publishes only this folder. |
 | `public/index.html` | Home page (edited by hand). |
 | `public/capex-dashboard.html` | CapEx dashboard. **Generated. Do not edit by hand.** |
-| `data/fred.json` | Numbers pulled from FRED. Written by the weekly job. |
-| `data/manual.json` | Release figures (ISM PMI, machine tool orders, Beige Book), proposed by the twice-monthly job. Changes only by approved edit. |
-| `scripts/` | `update_data.py` (FRED pull), `build_dashboard.py` (page builder), `check_manual.py` (sanity check for release figures), `notify.py` (failure emails). |
+| `data/fred.json` | Numbers pulled from FRED. Written by the weekday job. |
+| `data/schedule.json` | Upcoming release dates for every source, and the data period each brings. The page works out "latest", "next release" and "behind schedule" from this file and the data, so nothing about timing is typed into the page. The release-day job adds new dates as the list runs low. |
+| `data/manual.json` | Release figures (ISM PMI, machine tool orders, Beige Book), proposed by the release-day job. Changes only by approved edit. |
+| `scripts/` | `update_data.py` (FRED pull), `build_dashboard.py` (page builder), `schedule_lib.py` (release-schedule logic), `release_due.py` (decides whether the proposal job runs today), `check_manual.py` (sanity check for release figures and schedule), `notify.py` (failure emails). |
 | `templates/` | Shared styling for the dashboard. |
-| `.github/workflows/update-data.yml` | Runs every Monday, on demand, and whenever `data/manual.json` changes. |
-| `.github/workflows/propose-manual-update.yml` | Runs on the 4th and 15th of each month and on demand. Claude looks for newer release figures and opens a pull request for approval. |
+| `.github/workflows/update-data.yml` | Runs every weekday, on demand, and whenever `data/manual.json` or `data/schedule.json` changes. |
+| `.github/workflows/propose-manual-update.yml` | Checks every day; Claude runs only 1, 3 and 7 days after an ISM, AMT or Beige Book release the page is missing, and on demand. It opens a pull request for approval. |
 
 ## Cloudflare Pages settings
 
@@ -24,7 +25,7 @@ Website for truvectorindustries.com, hosted on Cloudflare Pages.
 
 ## Approving a release figures update
 
-On the 4th and 15th of each month, just after the sources publish, the **Propose CapEx
+The day after ISM, AMT or the Beige Book publishes (dates in `data/schedule.json`), the **Propose CapEx
 release figures update** job asks Claude to look for newer
 ISM PMI, machine tool order (USMTO) and Beige Book figures. If any are out, it edits
 `data/manual.json`, checks the numbers are plausible, and opens a pull request titled
@@ -36,13 +37,13 @@ request shows each old and new figure with the page it came from.
 - **Reject:** tap **Close**. Nothing changes.
 
 No new release figure goes live without that merge. If nothing new was published, no pull
-request is opened. The page shows a "Review due" notice if the release figures are more
-than 45 days old. You can also start the job by hand from the Actions tab (Run workflow).
+request is opened. The page shows a "Behind schedule" notice when a source has published newer figures
+than the page shows (after 2 days for FRED series, 10 to 14 days for figures that need approval). You can also start the job by hand from the Actions tab (Run workflow).
 
 ### One-time setup
 
 1. A repository secret named exactly `ANTHROPIC_API_KEY` holding an Anthropic API key
-   (Settings, Secrets and variables, Actions). Each run (24 a year) is billed to that key.
+   (Settings, Secrets and variables, Actions). Each run (about 30 to 40 a year) is billed to that key.
 2. Settings, Actions, General, Workflow permissions: tick **Allow GitHub Actions to create
    and approve pull requests**, then Save. Without this the job cannot open the pull request.
 

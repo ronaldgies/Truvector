@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build public/capex-dashboard.html from data/fred.json + data/manual.json.
+"""Build public/capex-dashboard.html from data/fred.json, data/manual.json and data/schedule.json.
 
 The page is plain, server-rendered HTML with no JavaScript, so it loads fast,
 works with screen readers and keyboard only, and can't break in the browser.
@@ -10,6 +10,8 @@ import html
 import json
 import math
 import pathlib
+
+import schedule_lib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 esc = html.escape
@@ -26,9 +28,6 @@ SERIES = [
     dict(key="MCUMFN", name="Manufacturing capacity utilization", unit="% of capacity", dec=1, role="Coincident", src="FRED MCUMFN"),
     dict(key="SEAT653MFGN", name="Manufacturing employment, Seattle metro", unit="thousands of jobs", dec=1, role="Lagging, contrary", src="FRED SEAT653MFGN"),
 ]
-
-MANUAL_STALE_DAYS = 45
-
 
 def load(name):
     return json.loads((ROOT / "data" / name).read_text())
@@ -226,27 +225,42 @@ def build():
         peak_sentence = f"Core orders lead investment by {peak['lag']} {q} (n&nbsp;=&nbsp;{peak['n']})."
     window_qtrs = ll["quarters"]
 
-    # manual freshness
-    approved = dt.date.fromisoformat(manual["approved"])
-    age = (dt.date.today() - approved).days
-    stale = age > MANUAL_STALE_DAYS
-    stale_html = (f"<p class='notice' role='note'><strong>Review due.</strong> The release figures were last approved {age} days ago. A new update may be waiting for approval.</p>"
-                  if stale else "")
+    # Timing: what each source shows, when it publishes next, and whether the page is behind.
+    # Worked out from the data files and data/schedule.json on every build, so none of it goes stale.
+    today = dt.date.today()
+    sched, statuses = schedule_lib.all_status(today)
+    behind = []
+    for r, st in statuses:
+        b = st["behind"]
+        if not b:
+            continue
+        name = r["series"].split(",")[0]
+        out_on = schedule_lib.pretty_date(b["date"])
+        what = f"{schedule_lib.period_text(b['period'])} {'report' if 'beige' in r['shows'] else 'figures'}"
+        if "fred" in r["shows"]:
+            behind.append(f"{esc(name)}: {esc(what)} came out {out_on} and the data refresh hasn't picked them up yet.")
+        else:
+            behind.append(f"{esc(name)}: {esc(what)} came out {out_on} and are waiting for the proposal job or your approval.")
+    stale_html = ("<div class='notice' role='note'><p><strong>Behind schedule.</strong></p><ul>"
+                  + "".join(f"<li>{b}</li>" for b in behind) + "</ul></div>") if behind else ""
 
-    sched_path = ROOT / "data" / "schedule.json"
-    sched = json.loads(sched_path.read_text()) if sched_path.exists() else None
-    sched_html = ""
-    if sched:
-        srows = "".join(
-            f"<tr><th scope='row'><span class='nm'>{esc(r['series'])}</span><span class='meta'>{esc(r['source'])}</span></th>"
-            f"<td>{esc(r['cadence'])}<span class='meta'>{esc(r['usual'])}</span></td>"
-            f"<td>{esc(r['covered'])}</td><td>{esc(r['next'])}</td></tr>" for r in sched["rows"])
-        sched_html = (f"<section aria-labelledby='sched-h'><h2 id='sched-h' class='section-title'>Release schedule</h2>"
-                      f"<p class='section-note'>When each source publishes, and what this page should show. Checked {pretty_date(sched['checked'])}. {esc(sched['note'])}</p>"
-                      f"<div class='tscroll' role='region' aria-labelledby='sched-h' tabindex='0'><table class='scorecard'>"
-                      f"<caption class='vh'>Data sources, how often they publish, latest period on this page, and next release</caption>"
-                      f"<thead><tr><th scope='col'>Indicator and source</th><th scope='col'>How often</th><th scope='col'>Latest on this page</th><th scope='col'>Next release</th></tr></thead>"
-                      f"<tbody>{srows}</tbody></table></div></section>")
+    def sched_row(r, st):
+        if st["behind"]:
+            flag = f"<span class='meta'>Behind: newer {esc(schedule_lib.period_text(st['behind']['period']))} figures are out</span>"
+        else:
+            flag = "<span class='meta'>Up to date</span>"
+        return (f"<tr><th scope='row'><span class='nm'>{esc(r['series'])}</span><span class='meta'>{esc(r['source'])}</span></th>"
+                f"<td>{esc(r['cadence'])}<span class='meta'>{esc(r['usual'])}</span></td>"
+                f"<td>{esc(st['covered_text'])}{flag}</td><td>{esc(st['next_text'])}</td></tr>")
+
+    srows = "".join(sched_row(r, st) for r, st in statuses)
+    sched_html = (f"<section aria-labelledby='sched-h'><h2 id='sched-h' class='section-title'>Release schedule</h2>"
+                  f"<p class='section-note'>When each source publishes, and what this page shows now. Worked out on {schedule_lib.pretty_date(today.isoformat())}; "
+                  f"release dates last checked against the publishers' calendars {schedule_lib.pretty_date(sched['dates_checked'])}. {esc(sched['note'])}</p>"
+                  f"<div class='tscroll' role='region' aria-labelledby='sched-h' tabindex='0'><table class='scorecard'>"
+                  f"<caption class='vh'>Data sources, how often they publish, latest period on this page, and next release</caption>"
+                  f"<thead><tr><th scope='col'>Indicator and source</th><th scope='col'>How often</th><th scope='col'>Latest on this page</th><th scope='col'>Next release</th></tr></thead>"
+                  f"<tbody>{srows}</tbody></table></div></section>")
 
     beige = "".join(
         f"<li><time datetime='{esc(b['iso'])}'>{esc(b['date'])}</time><p>{esc(b['text'])}</p></li>" for b in manual["beige"])
@@ -258,7 +272,7 @@ def build():
               '<span><span class="brand-name">TRUVECTOR</span><span class="brand-sub">INDUSTRIES</span></span></a>'
               '<nav aria-label="Primary"><a class="keep" href="index.html">&larr; Home</a></nav></div></header>')
 
-    footer = ('<footer><div class="wrap"><span>&copy; 2026 Truvector Industries. All rights reserved.</span>'
+    footer = (f'<footer><div class="wrap"><span>&copy; {today.year} Truvector Industries. All rights reserved.</span>'
               '<span>Precision. Partnership. Progress.</span></div></footer>')
 
     page = f"""<!doctype html>
@@ -356,8 +370,8 @@ def build():
       <h2 id="notes-h" class="section-title">Sources &amp; limits</h2>
       <div class="footer-grid">
         <ul>
-          <li>NEWORDER, ANXAUO, UDEFNO, PNFI, MCUMFN, SEAT653MFGN: Federal Reserve Economic Data (FRED), full history, refreshed automatically every Monday.</li>
-          <li>ISM Manufacturing PMI (ismworld.org) and machine tool orders (AMT USMTO): single year-over-year comparison, proposed by an automatic job on the 4th and 15th of each month and approved before publishing.</li>
+          <li>NEWORDER, ANXAUO, UDEFNO, PNFI, MCUMFN, SEAT653MFGN: Federal Reserve Economic Data (FRED), full history, checked automatically every weekday.</li>
+          <li>ISM Manufacturing PMI (ismworld.org) and machine tool orders (AMT USMTO): single year-over-year comparison, proposed by an automatic job the day after each release and approved before publishing.</li>
           <li>Beige Book excerpts: SF Fed Twelfth District, summarized by the same job and approved before publishing.</li>
         </ul>
         <ul>

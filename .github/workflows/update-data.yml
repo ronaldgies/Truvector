@@ -2,12 +2,14 @@ name: Update CapEx dashboard
 
 on:
   schedule:
-    - cron: "17 14 * * 1"        # Mondays 14:17 UTC (about 7:17 am Pacific)
+    - cron: "17 14 * * 1-5"      # every weekday 14:17 UTC (about 6:17 am Pacific), so new FRED
+                                  # figures and the release schedule on the page stay current
   workflow_dispatch:              # lets you run it by hand from the Actions tab
   push:
     branches: [main]
     paths:
       - data/manual.json         # approving a release figures update rebuilds the page
+      - data/schedule.json
       - scripts/**
       - templates/**
 
@@ -49,7 +51,7 @@ jobs:
             git push
           fi
 
-      - name: Email if the weekly update failed
+      - name: Email if the update failed
         if: failure()
         env:
           NOTIFY_EMAIL: ${{ vars.NOTIFY_EMAIL }}
