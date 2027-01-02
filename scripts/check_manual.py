@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Sanity-check data/manual.json before a proposed update reaches a pull request.
+"""Sanity-check data/manual.json and data/schedule.json before a proposed update reaches a pull request.
 
 Usage:  python scripts/check_manual.py
 
 Fails (exit 1) if the file is not valid JSON, is missing a field the page builder
 needs, has a figure outside a plausible range, or moves any period backwards
-compared with the version on main. Standard library only.
+compared with the version on main. For data/schedule.json it checks that every
+release has a real date and period, and that no confirmed (non-estimated) date on
+main was removed. Standard library only.
 """
 import datetime as dt
 import json
@@ -41,13 +43,59 @@ def period(text, where):
         return None
 
 
-def load_main():
+def load_main(name="manual.json"):
     try:
-        raw = subprocess.run(["git", "show", "HEAD:data/manual.json"], cwd=ROOT,
+        raw = subprocess.run(["git", "show", f"HEAD:data/{name}"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout
         return json.loads(raw)
     except Exception:
         return None
+
+
+def check_schedule():
+    path = ROOT / "data" / "schedule.json"
+    try:
+        sched = json.loads(path.read_text())
+    except Exception as e:
+        err(f"data/schedule.json is not valid JSON ({e})")
+        return
+    try:
+        dt.date.fromisoformat(sched["dates_checked"])
+    except Exception:
+        err("schedule: 'dates_checked' must be a date like 2027-01-02")
+    for row in sched.get("rows", []):
+        rid = row.get("id", "?")
+        for f in ("id", "source", "series", "cadence", "usual", "shows", "releases"):
+            if f not in row:
+                err(f"schedule {rid}: missing '{f}'")
+        seen = set()
+        for r in row.get("releases", []):
+            try:
+                dt.date.fromisoformat(r["date"])
+                y, n = r["period"].split("-")
+                n = int(n.lstrip("Q"))
+                if not (2000 < int(y) < 2100 and 1 <= n <= (4 if "Q" in r["period"] else 12)):
+                    raise ValueError
+            except Exception:
+                err(f"schedule {rid}: bad release entry {r!r}")
+                continue
+            key = (r["date"], r.get("label"))
+            if key in seen:
+                err(f"schedule {rid}: {r['date']} listed twice")
+            seen.add(key)
+    old = load_main("schedule.json") or {}
+    new_rows = {row.get("id"): row for row in sched.get("rows", [])}
+    for orow in old.get("rows", []):
+        if "releases" not in orow:
+            continue  # older format without release lists
+        nrow = new_rows.get(orow.get("id"))
+        if nrow is None:
+            err(f"schedule: row '{orow.get('id')}' was removed")
+            continue
+        new_set = {json.dumps(r, sort_keys=True) for r in nrow.get("releases", [])}
+        for r in orow.get("releases", []):
+            if not r.get("estimated") and json.dumps(r, sort_keys=True) not in new_set:
+                err(f"schedule {orow['id']}: confirmed release {r['date']} was removed or changed")
 
 
 def main():
@@ -110,11 +158,13 @@ def main():
         if old_beige and isos and isos[-1] < dt.date.fromisoformat(old_beige[-1]["iso"] + "-01"):
             err("beige: newest entry is older than the newest on main")
 
+    check_schedule()
+
     if errors:
         for e in errors:
             print(f"ERROR: {e}", file=sys.stderr)
         sys.exit(1)
-    print("data/manual.json looks sound.")
+    print("data/manual.json and data/schedule.json look sound.")
 
 
 if __name__ == "__main__":
